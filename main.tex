@@ -1,0 +1,268 @@
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\usepackage{amsmath,graphicx,booktabs}
+
+\definecolor{IEEEblue}{RGB}{0,75,135}
+\setbeamercolor{structure}{fg=IEEEblue}
+\setbeamercolor{frametitle}{fg=white,bg=IEEEblue}
+\setbeamercolor{title}{fg=IEEEblue}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[Corn Disease Classification]
+{Corn Leaf Disease Classification Using\\CNN and VGG16 Transfer Learning}
+
+\subtitle{DA202 Project 2 | Team 2 Progress Presentation}
+
+\author{
+Aakash Abhay Garware \and
+Rakshit Mathpal \and
+Nikhil Yadav
+}
+
+\institute{
+DA202 Project 2, Team 2\\
+Indian Institute of Technology, Ropar\\
+Mentor: Dipanshu Gomra
+}
+
+\date{28 November 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+%====================================================
+\section{Problem and Motivation}
+
+\begin{frame}{Problem Statement and Motivation}
+
+\begin{itemize}
+
+    \item Crop diseases can cause significant agricultural and economic losses.
+
+    \item Early identification of diseases is important for effective crop management.
+
+    \item Manual identification through visual inspection can be time-consuming and subjective.
+
+    \item \textbf{Problem:} Develop an automated system to classify corn leaf diseases using images.
+
+    \item \textbf{Approach:} Apply CNN-based image classification and VGG16 transfer learning.
+
+\end{itemize}
+
+\end{frame}
+
+%====================================================
+\section{Objectives and Related Work}
+
+\begin{frame}{Objectives and Prior Work}
+
+\textbf{Objectives:}
+
+\begin{itemize}
+
+    \item Prepare and preprocess a subset of the PlantVillage dataset.
+
+    \item Classify corn leaves into four health and disease categories.
+
+    \item Develop a small CNN model as a baseline.
+
+    \item Apply VGG16 transfer learning with and without data augmentation.
+
+    \item Compare the performance of all three models.
+
+\end{itemize}
+
+\vspace{0.4em}
+
+\textbf{Related Work:}
+
+\begin{itemize}
+
+    \item Mohanty et al. demonstrated the application of deep learning for plant disease detection using leaf images.
+
+    \item Simonyan and Zisserman introduced the VGG architecture, which uses small convolutional filters to build deep neural networks.
+
+\end{itemize}
+
+\end{frame}
+
+%====================================================
+\section{Approach}
+
+\begin{frame}{Proposed Methodology / Project Workflow}
+
+\begin{center}
+
+\begin{block}{1. Dataset Collection}
+PlantVillage Dataset -- Four Corn Leaf Categories
+\end{block}
+
+\begin{block}{2. Image Preprocessing}
+Image Loading, Resizing to $224 \times 224$, and Normalization
+\end{block}
+
+\begin{block}{3. Model Development}
+Small CNN \quad | \quad VGG16 \quad | \quad VGG16 + Augmentation
+\end{block}
+
+\begin{block}{4. Model Evaluation}
+Accuracy, Precision, Recall, F1-score, and Confusion Matrix
+\end{block}
+
+\end{center}
+
+\end{frame}
+
+%====================================================
+
+\begin{frame}{Dataset and Experimental Setup}
+
+\textbf{Dataset: PlantVillage -- Corn (Maize) Subset}
+
+\begin{itemize}
+
+    \item Cercospora Leaf Spot / Gray Leaf Spot
+    \item Common Rust
+    \item Northern Leaf Blight
+    \item Healthy
+
+\end{itemize}
+
+\vspace{0.4em}
+
+\textbf{Experimental Setup:}
+
+\begin{itemize}
+
+    \item Image size: $224 \times 224$ pixels.
+    \item Data split: 70\% Training, 15\% Validation, 15\% Testing.
+    \item Three models: Small CNN, VGG16, and VGG16 with augmentation.
+    \item Evaluation metrics: Accuracy, Precision, Recall, and F1-score.
+    \item Fixed random seed for reproducibility.
+
+\end{itemize}
+
+\end{frame}
+
+%====================================================
+\begin{frame}{Results and Model Comparison}
+
+\begin{table}
+\centering
+\scriptsize
+
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} \\
+\midrule
+Small CNN & 93.25\% & 90.82\% & 92.19\% & 91.08\% \\
+VGG16 & \textbf{96.54\%} & \textbf{94.85\%} & \textbf{96.15\%} & \textbf{95.31\%} \\
+VGG16 + Augmentation & 95.85\% & 93.95\% & 95.37\% & 94.43\% \\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+\vspace{0.8em}
+
+\textbf{Key Observations:}
+
+\begin{itemize}
+    \item VGG16 achieved the highest accuracy of 96.54\%.
+    \item Transfer learning outperformed the Small CNN baseline.
+    \item Data augmentation did not improve performance over standard VGG16 in this experiment.
+\end{itemize}
+
+\end{frame}
+
+%====================================================
+\section{Conclusion}
+
+\begin{frame}{Conclusion, Limitations and Future Work}
+
+\textbf{Current Progress:}
+
+\begin{itemize}
+
+    \item Selected four corn leaf categories from PlantVillage.
+    \item Developed a preprocessing pipeline.
+    \item Planned three CNN-based classification approaches.
+
+\end{itemize}
+
+\vspace{0.4em}
+
+\textbf{Limitations:}
+
+\begin{itemize}
+
+    \item The dataset contains images captured under controlled conditions.
+    \item Model performance on real-world field images may differ.
+    \item Class-wise performance and possible dataset leakage need to be evaluated carefully.
+
+\end{itemize}
+
+\vspace{0.4em}
+
+\textbf{Future Work:}
+
+\begin{itemize}
+
+    \item Complete model training and evaluation.
+    \item Compare all three models.
+    \item Analyze incorrect predictions and improve generalization.
+
+\end{itemize}
+
+\end{frame}
+
+%====================================================
+\begin{frame}{References}
+
+\footnotesize
+
+[1] S. P. Mohanty, D. P. Hughes, and M. Salathé,
+``Using Deep Learning for Image-Based Plant Disease Detection,''
+\textit{Frontiers in Plant Science}, vol. 7, p. 1419, 2016.
+
+\vspace{0.8em}
+
+[2] K. Simonyan and A. Zisserman,
+``Very Deep Convolutional Networks for Large-Scale Image Recognition,''
+in \textit{International Conference on Learning Representations}, 2015.
+
+\vspace{0.8em}
+
+[3] PlantVillage,
+``PlantVillage Dataset,''
+GitHub Repository.
+\url{https://github.com/spMohanty/PlantVillage-Dataset}
+
+\end{frame}
+
+%====================================================
+\begin{frame}[c]
+
+\centering
+\Huge Thank You
+
+\vspace{1em}
+
+\large Questions?
+
+\end{frame}
+
+\end{document}

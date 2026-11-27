@@ -1,0 +1,376 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Corn Leaf Disease Classification Using Convolutional Neural Networks and VGG16 Transfer Learning}
+
+\author{
+\IEEEauthorblockN{Aakash Abhay Garware, Rakshit Mathpal, Nikhil Yadav}
+\IEEEauthorblockA{
+Digital Agriculture / sAIDE, Indian Institute of Technology, Ropar\\
+Ropar, India\\
+}
+}
+
+\maketitle
+
+
+\begin{abstract}
+Plant diseases can negatively affect agricultural productivity, making early identification an important task. This paper presents a deep learning-based approach for classifying corn leaf images into four categories: Cercospora Leaf Spot, Common Rust, Northern Leaf Blight, and Healthy. The PlantVillage dataset is used as the source of image data. The proposed experimental framework compares three models: a convolutional neural network (CNN) trained from scratch, VGG16 using transfer learning, and VGG16 with data augmentation. Images are resized to 224 $\times$ 224 pixels and divided into training, validation, and testing subsets. Class weighting is used to address differences in class representation. Model performance is evaluated using accuracy, macro-averaged precision, recall, and F1-score. Among the evaluated models, VGG16 achieved the highest accuracy of 96.54\% and macro F1-score of 95.31\%. The results indicate that transfer learning provides an effective approach for corn leaf disease classification, while the applied data augmentation strategy did not improve performance over standard VGG16 in this experiment.
+\end{abstract}
+
+
+\begin{IEEEkeywords}
+Corn leaf disease, PlantVillage, CNN, VGG16, transfer learning, data augmentation, image classification.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Agriculture is an important part of the global food supply, and plant diseases can reduce crop quality and productivity. Identifying diseases at an early stage can help support appropriate agricultural decisions. Traditional disease identification often relies on visual inspection, which may require experience and can be time-consuming.
+
+Deep learning, particularly convolutional neural networks (CNNs), has demonstrated potential for image-based plant disease classification. Previous research has explored the use of deep neural networks on the PlantVillage dataset for identifying plant diseases from leaf images \cite{mohanty2016}.
+
+This project focuses on corn (maize) leaf disease classification. It investigates whether a CNN trained from scratch or a pretrained VGG16 model provides better classification performance. It also examines whether data augmentation improves the generalisation ability of the transfer learning model.
+
+The main contributions of this project are:
+
+\begin{itemize}
+    \item Preparation of a corn leaf image dataset containing four categories.
+    \item Development of a CNN model trained from scratch.
+    \item Implementation of VGG16 transfer learning.
+    \item Evaluation of VGG16 with data augmentation.
+    \item Comparative analysis using multiple classification metrics.
+\end{itemize}
+
+\section{Related Work}
+
+Mohanty et al. demonstrated the feasibility of using deep learning for image-based plant disease identification using the PlantVillage dataset. Their study used 54,306 images representing multiple crop and disease categories \cite{plantvillage}. Their work provides a foundation for applying CNN-based approaches to agricultural image classification.
+
+Simonyan and Zisserman introduced the VGG network architecture, demonstrating the effectiveness of deeper convolutional networks with small convolution filters for large-scale image recognition \cite{simonyan2015}. VGG16 is widely used as a pretrained feature extractor in transfer learning applications.
+
+Building on these approaches, this project compares a custom CNN with VGG16 transfer learning and an augmented VGG16 model for a focused four-class corn leaf classification task.
+
+\section{Problem Statement and Objectives}
+
+The problem addressed in this project is the automatic classification of corn leaf images into disease and healthy categories.
+
+Given an input image of a corn leaf, the system predicts one of the following classes:
+
+\begin{enumerate}
+    \item Cercospora Leaf Spot (Gray Leaf Spot)
+    \item Common Rust
+    \item Northern Leaf Blight
+    \item Healthy
+\end{enumerate}
+
+The objectives are:
+
+\begin{itemize}
+    \item To prepare and preprocess the selected corn leaf images.
+    \item To develop a CNN classification model.
+    \item To apply transfer learning using VGG16.
+    \item To investigate the effect of data augmentation.
+    \item To compare model performance using test-set metrics.
+\end{itemize}
+
+The scope is limited to image-level classification of the four selected corn categories. The system does not perform disease localisation or severity estimation.
+
+\section{Proposed Methodology}
+
+The proposed workflow consists of dataset selection, image inspection, duplicate checking, preprocessing, dataset splitting, model development, training, and evaluation.
+
+\subsection{Data and Preprocessing}
+
+\subsubsection{Dataset Source}
+
+The PlantVillage dataset is used in this project. The dataset is publicly available through the PlantVillage repository \cite{mohanty2016}.
+
+Only the corn (maize) images are selected. Four class folders are included:
+
+\begin{itemize}
+    \item Cercospora Leaf Spot (Gray Leaf Spot)
+\item Common Rust
+\item Northern Leaf Blight
+\item Healthy
+\end{itemize}
+
+The number of images in each category is calculated during dataset exploration. The final dataset size, after duplicate handling, will be reported in the completed experimental results.
+
+\subsubsection{Image Inspection and Duplicate Checking}
+
+The selected images are inspected to understand their visual characteristics and class distribution.
+
+Exact duplicate files are investigated using SHA-256 hashing. Identical file contents produce matching hashes, allowing exact duplicates to be identified.
+
+This procedure does not necessarily identify visually similar images or different photographs of the same physical leaf. Therefore, exact duplicate checking alone cannot guarantee leaf-level separation between dataset partitions.
+
+\subsubsection{Dataset Splitting}
+
+The selected images are divided into three subsets using stratified splitting:
+
+\begin{itemize}
+    \item Training set: 70\%
+    \item Validation set: 15\%
+    \item Testing set: 15\%
+\end{itemize}
+
+Stratification is used to maintain approximately similar class proportions across the three subsets.
+
+The current experimental pipeline uses image-level splitting. Consequently, photographs of the same physical leaf may potentially appear in different subsets. This is considered a limitation and must be investigated before making strong claims about generalisation to unseen leaves.
+
+\subsubsection{Image Preprocessing}
+
+All images are decoded into RGB format and resized to $224 \times 224$ pixels.
+
+The CNN model uses pixel rescaling:
+
+\begin{equation}
+x' = \frac{x}{255}
+\end{equation}
+
+where $x$ represents the original pixel value and $x'$ represents the normalized pixel value.
+
+For VGG16, the preprocessing function associated with the pretrained architecture is applied.
+
+The images are loaded using TensorFlow data pipelines with a batch size of 32. Prefetching is used to improve data-loading efficiency.
+
+\subsubsection{Class Weighting}
+
+Class weights are calculated from the training labels to reduce the influence of class imbalance.
+
+The balanced class weight for class $i$ is calculated as:
+
+\begin{equation}
+w_i = \frac{N}{K \times n_i}
+\end{equation}
+
+where $N$ is the total number of training samples, $K$ is the number of classes, and $n_i$ is the number of training samples belonging to class $i$.
+
+\subsection{Model Architecture}
+
+Three models are implemented and compared.
+
+\subsubsection{CNN Trained From Scratch}
+
+The first model is a custom convolutional neural network.
+
+It consists of three convolutional blocks with 32, 64, and 128 filters respectively. Each convolutional layer is followed by max pooling.
+
+The extracted feature maps are flattened and passed through a dense layer containing 128 neurons. A dropout layer with a rate of 0.5 is included to reduce overfitting. The final dense layer contains four neurons with Softmax activation.
+
+The model architecture can be represented as:
+
+\begin{center}
+Input $\rightarrow$ Rescaling $\rightarrow$ Conv2D $\rightarrow$
+MaxPooling $\rightarrow$ Conv2D $\rightarrow$ MaxPooling
+\end{center}
+
+\begin{center}
+$\rightarrow$ Conv2D $\rightarrow$ MaxPooling $\rightarrow$
+Flatten $\rightarrow$ Dense $\rightarrow$ Dropout $\rightarrow$ Softmax
+\end{center}
+
+\subsubsection{VGG16 Transfer Learning}
+
+The second model uses the VGG16 architecture pretrained on ImageNet \cite{simonyan2015}.
+
+The original classification head is removed by setting \texttt{include\_top=False}. The convolutional base is frozen during training to preserve its pretrained weights.
+
+A new classification head is added, consisting of:
+
+\begin{itemize}
+    \item Global Average Pooling layer.
+    \item Dense layer with 256 neurons and ReLU activation.
+    \item Dropout layer with a rate of 0.5.
+    \item Output layer with four neurons and Softmax activation.
+\end{itemize}
+
+This approach uses pretrained visual features while learning a new classification head for the selected corn categories.
+
+\subsubsection{VGG16 with Data Augmentation}
+
+The third model uses the same VGG16 transfer learning architecture with data augmentation applied during training.
+
+The augmentation operations include:
+
+\begin{itemize}
+    \item Random horizontal flipping.
+    \item Random rotation.
+    \item Random zoom.
+    \item Random contrast adjustment.
+\end{itemize}
+
+These transformations introduce variations in the training images and are intended to improve the model's ability to generalise to image variations.
+
+Augmentation is applied to training images rather than the validation and test images.
+
+\subsection{Training Configuration}
+
+All models are trained using TensorFlow and Keras.
+
+The current training configuration is summarised in Table \ref{tab:config}.
+
+\begin{table}[t]
+\centering
+\caption{Training Configuration}
+\label{tab:config}
+\begin{tabular}{ll}
+\toprule
+Parameter & Configuration \\
+\midrule
+Image dimensions & $224 \times 224$ \\
+Batch size & 32 \\
+Optimizer & Adam \\
+Learning rate & 0.001 \\
+Loss function & Sparse Categorical Crossentropy \\
+Training metric & Accuracy \\
+Class weighting & Balanced class weights \\
+CNN epochs & 10 \\
+VGG16 epochs & 5 \\
+VGG16 + augmentation epochs & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The models are trained using the training set and monitored using the validation set. Class weights are supplied during training to account for differences in class representation.
+
+\section{Experiments and Results}
+
+The three models are evaluated using the same held-out test set.
+
+The evaluation metrics include accuracy, macro-averaged precision, macro-averaged recall, and macro-averaged F1-score.
+
+\subsection{Evaluation Metrics}
+
+Accuracy measures the proportion of correctly classified samples:
+
+\begin{equation}
+Accuracy = \frac{\text{Correct Predictions}}{\text{Total Predictions}}
+\end{equation}
+
+Precision measures the proportion of positive predictions that are correct:
+
+\begin{equation}
+Precision = \frac{TP}{TP+FP}
+\end{equation}
+
+Recall measures the proportion of actual positive samples correctly identified:
+
+\begin{equation}
+Recall = \frac{TP}{TP+FN}
+\end{equation}
+
+The F1-score is the harmonic mean of precision and recall:
+
+\begin{equation}
+F1 = 2 \times \frac{Precision \times Recall}{Precision + Recall}
+\end{equation}
+
+Macro-averaging calculates each metric independently for the four classes and then takes their unweighted average.
+
+
+\subsection{Quantitative Results}
+
+The three models were evaluated using Accuracy, Precision, Recall,
+and F1-score. The quantitative results are presented in
+Table~\ref{tab:results}.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of Classification Performance}
+\label{tab:results}
+\begin{tabular}{lcccc}
+\toprule
+Model & Acc. & Prec. & Rec. & F1 \\
+\midrule
+CNN & 93.25\% & 90.82\% & 92.19\% & 91.08\% \\
+VGG16 & \textbf{96.54\%} & \textbf{94.85\%} &
+\textbf{96.15\%} & \textbf{95.31\%} \\
+VGG16 + Aug. & 95.85\% & 93.95\% & 95.37\% & 94.43\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The VGG16 transfer learning model achieved the highest performance,
+with an accuracy of 96.54\% and an F1-score of 95.31\%.
+Compared with the CNN baseline, VGG16 improved accuracy by
+3.29 percentage points.
+
+The VGG16 model with data augmentation achieved an accuracy of
+95.85\%, which was slightly lower than the standard VGG16 model.
+This indicates that the applied augmentation strategy did not
+provide an improvement in classification performance in the
+current experiment.
+
+
+\subsection{Confusion Matrix Analysis}
+
+A confusion matrix is generated for each model to examine the distribution of correct and incorrect predictions across the four categories.
+
+The diagonal elements represent correctly classified images, while off-diagonal elements indicate misclassifications.
+
+The confusion matrices are used to identify categories that are difficult for the models to distinguish. They also provide class-wise information about correct predictions and misclassifications, complementing the overall evaluation metrics.
+
+\subsection{Training and Validation Performance}
+
+Training and validation accuracy and loss are recorded for each model.
+
+These curves are used to examine convergence and identify potential overfitting. Training and validation accuracy and loss curves are used to examine model convergence and identify potential overfitting. These curves provide additional insight into the training behaviour of each model.
+
+\section{Discussion}
+
+The experiments are designed to compare feature learning from scratch with pretrained feature extraction.
+
+The custom CNN provides a baseline for the classification task. VGG16 uses features learned from ImageNet, which may provide an advantage when the target dataset is relatively small.
+
+The augmented VGG16 model investigates whether transformations of training images improve performance on unseen samples.
+
+
+The experimental results demonstrate that VGG16 transfer learning achieved the highest classification performance among the three models. The custom CNN provided a competitive baseline, while VGG16 improved accuracy by 3.29 percentage points. The augmented VGG16 model achieved slightly lower performance than the standard VGG16 model.
+
+The comparison suggests that pretrained ImageNet features were beneficial for the selected corn leaf classification task. However, the applied data augmentation strategy did not provide an additional performance improvement under the current experimental configuration.
+
+An important threat to validity is the use of an image-level split. If images of the same physical leaf occur in multiple subsets, test performance may overestimate generalisation to entirely unseen leaves. Exact duplicate detection does not eliminate this possibility.
+
+Furthermore, PlantVillage images are collected under relatively controlled conditions. Performance on images captured in real agricultural environments may differ from performance on this dataset [1].
+
+
+\begin{itemize}
+    \item Differences in accuracy and macro F1-score.
+    \item Whether transfer learning improves performance.
+    \item Whether data augmentation provides a measurable benefit.
+    \item Class-specific errors observed in the confusion matrices.
+    \item Differences between training and validation performance.
+\end{itemize}
+
+An important threat to validity is the use of an image-level split. If images of the same physical leaf occur in multiple subsets, test performance may overestimate generalisation to entirely unseen leaves. Exact duplicate detection does not eliminate this possibility.
+
+Furthermore, PlantVillage images are collected under relatively controlled conditions. Performance on images captured in real agricultural environments may differ from performance on this dataset \cite{plantvillage}.
+
+
+\section{CONCLUSION AND FUTURE WORK}
+
+This paper presents a deep learning framework for classifying corn leaf images into three disease categories and one healthy category. Three models were investigated: a custom CNN trained from scratch, VGG16 transfer learning, and VGG16 with data augmentation.
+
+The experimental results show that VGG16 achieved the best performance, with an accuracy of 96.54\% and a macro F1-score of 95.31\%. The custom CNN achieved an accuracy of 93.25\%, while VGG16 with data augmentation achieved 95.85\%. These results indicate that transfer learning provided better classification performance than training a CNN from scratch in the current experiment. However, data augmentation did not improve the performance of the standard VGG16 model.
+
+Future work includes investigating leaf-level data splitting, evaluating the models on real-world corn leaf images, fine-tuning pretrained layers, exploring additional architectures, and developing a practical image-based prediction application.
+
+\section*{ACKNOWLEDGMENT}
+
+The authors would like to express their gratitude to their project mentor, Dipanshu Gomra, Course Instructor Vandana Bharti, Dr. Abhinav Kumar, and the Indian Institute of Technology Ropar for their guidance and support.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
+```
+
+#
